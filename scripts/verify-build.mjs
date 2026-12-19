@@ -7,7 +7,7 @@ assert.ok(['bw', 'zw'].includes(country), 'Run npm run verify:bw or npm run veri
 const output = resolve(`dist/${country}`);
 const origin = process.env.SITE_ORIGIN;
 const decodeHtml = (value) => value.replace(/&amp;/g, '&');
-const pages = ['index.html', 'about/index.html', 'services/index.html', 'blog/index.html', 'projects/index.html', 'projects/iot-hub/index.html', 'projects/home-automation/index.html',
+const pages = ['index.html', 'about/index.html', 'services/index.html', 'blog/index.html', 'projects/index.html', 'projects/iot-hub/index.html', 'projects/iot-hub/hardware/index.html', 'projects/home-automation/index.html',
   'features/index.html', 'team/index.html', 'testimonials/index.html', 'contact/index.html', 'privacy/index.html', 'faqs/index.html', '404.html'];
 const blogIds = readdirSync('src/content/blogs', { recursive: true })
   .filter((file) => file.endsWith('.md'))

@@ -1,63 +1,33 @@
 ---
 import { siteConfig } from "../../config";
 import IoTHero from "./IoTHero.astro";
-import IoTEquipmentCard from "./EquipmentCard.astro";
-import pusr from "../../../public/img/projects/iot-hub/pusr-m100.png";
-import eg8200 from "../../../public/img/projects/iot-hub/EG8200.jpg";
-import hydrostatic from "../../../public/img/projects/iot-hub/hydrostatic-level-sensor.jpg";
-import ultrasonic from "../../../public/img/projects/iot-hub/ultrasound-level-sensor.jpg";
-import meter from "../../../public/img/projects/iot-hub/multijet-water-meter-with-modbus.png";
-import opta from "../../../public/img/projects/iot-hub/arduino-opta-plc.png";
-import waterValve from "../../../public/img/projects/iot-hub/actuated-water-valve.jpg";
-import butterflyValve from "../../../public/img/projects/iot-hub/electric-butterfly-valve.jpg";
+import HardwarePhoto from "./HardwarePhoto.astro";
+import { hardwareCataloguePath, hardwareCategories } from "../../data/iot-hardware";
 
+const hardwareSections = [
+  {
+    id: 'iot-gateways',
+    label: 'Gateways',
+    title: 'Industrial IoT gateways',
+    description: "Bring field data into IoT Hub through a gateway selected for your site's instruments and connectivity.",
+    categories: ['gateways'],
+  },
+  {
+    id: 'iot-sensors',
+    label: 'Sensors & meters',
+    title: 'Sensors, meters & pulse counters',
+    description: 'Track water levels and consumption. Use a compatible pulse counter to read pulse-output meter totals over Modbus RTU.',
+    categories: ['level-sensors', 'household-water-meters', 'bulk-water-meters', 'pulse-counters'],
+  },
+  {
+    id: 'iot-control',
+    label: 'Control & actuators',
+    title: 'Control & cabinet hardware',
+    description: 'Operate water lines and pumps, monitor current draw and power the equipment in your control cabinet.',
+    categories: ['solenoid-valves', 'contactors', 'current-monitoring-relays', 'power-supplies'],
+  },
+];
 
-const gateways = [
-  {
-    name: "PUSR USR-M100 series", category: "IoT gateway", image: pusr,
-    alt: "PUSR USR-M100 gateway with labelled Ethernet, serial and input/output connections",
-    description: "Connect field instruments and equipment to IoT Hub with a gateway from the USR-M100 family, including the USR-M100i. The model and interfaces are selected for your installation.",
-  },
-  {
-    name: "IOTRouter EG8200", category: "Edge gateway", image: eg8200,
-    alt: "IOTRouter EG8200 industrial gateway with terminals and an external antenna",
-    description: "Bring measurements from compatible equipment into a connected site. Gateway configuration is matched to the devices, communications and control needs of your system.",
-  },
-];
-const sensors = [
-  {
-    name: "Hydrostatic level sensor", category: "Water level", image: hydrostatic,
-    alt: "Submersible hydrostatic water level probe with a coiled cable",
-    description: "Measure water level with a submerged probe, giving you visibility into the water stored in tanks or available in a borehole.",
-  },
-  {
-    name: "Ultrasonic level sensor", category: "Water level", image: ultrasonic,
-    alt: "Two ultrasonic level sensors with blue housings and local displays",
-    description: "Monitor tank levels from above the water surface using a non-contact sensor, selected to suit the tank and installation.",
-  },
-  {
-    name: "Modbus water meter", category: "Water consumption", image: meter,
-    alt: "Multijet water meters in different sizes with wired communications",
-    description: "Bring metered water usage into your dashboard to understand consumption across supply lines, buildings and distribution points.",
-  },
-];
-const controls = [
-  {
-    name: "Arduino Opta PLC", category: "Local control", image: opta,
-    alt: "Arduino Opta programmable logic controller with relay and input terminals",
-    description: "Add a local controller for equipment logic and switching, configured around your pumps, sensors and operating requirements.",
-  },
-  {
-    name: "Actuated water valve", category: "Water distribution", image: waterValve,
-    alt: "Water valve with a blue electric actuator and connection cable",
-    description: "Open or close a water line through an electric actuator, integrated with the controls for your water distribution system.",
-  },
-  {
-    name: "Electric butterfly valve", category: "Pipeline control", image: butterflyValve,
-    alt: "Blue butterfly valve with a white electric actuator mounted above it",
-    description: "Control flow through a compatible pipeline with an electrically operated butterfly valve, sized for your installation.",
-  },
-];
 const applications = [
   { icon: "seedling", title: "Farms & irrigation", text: "Monitor boreholes, storage and pumping to plan water distribution around what is available." },
   { icon: "school", title: "Schools & campuses", text: "Keep facilities teams informed about backup water storage and supply across buildings." },
@@ -78,10 +48,9 @@ const applications = [
   <nav class="iot-section-nav" aria-label="On this page">
     <div class="container">
       <a href="#iot-solution">The solution</a>
-      <a href="#iot-gateways">Gateways</a>
-      <a href="#iot-sensors">Sensors & meters</a>
-      <a href="#iot-control">Control & actuators</a>
+      {hardwareSections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
       <a href="#iot-platform">Cloud & mobile</a>
+      <a href={hardwareCataloguePath}>Full hardware catalogue <span aria-hidden="true">→</span></a>
     </div>
   </nav>
 
@@ -102,49 +71,38 @@ const applications = [
     </div>
   </section>
 
-  <section id="iot-gateways" class="iot-section iot-tinted" aria-labelledby="gateways-title">
-    <div class="container">
-      <div class="iot-section-heading">
-        <p class="iot-eyebrow">01 / Connect your site</p>
-        <h2 id="gateways-title">Industrial IoT gateways.</h2>
-        <p>The link between your equipment and the cloud. We select and configure the gateway around your site's instruments and connectivity.</p>
+  {hardwareSections.map(({ id, title, description, categories }) => (
+    <section id={id} class:list={["iot-section", { "iot-tinted": id === 'iot-gateways', "iot-section-divider": id === 'iot-control' }]} aria-labelledby={`${id}-title`}>
+      <div class="container">
+        <div class="iot-section-heading">
+          <h2 id={`${id}-title`}>{title}</h2>
+          <p>{description}</p>
+        </div>
+        <div class="iot-equipment-grid">
+          {hardwareCategories.filter(({ id: categoryId }) => categories.includes(categoryId)).map((category) => {
+            const items = category.families ?? category.products;
+            return (
+              <article class="iot-hardware-category">
+                <div class="iot-category-photo">
+                  <HardwarePhoto photo={items[0].photo} />
+                </div>
+                <div class="iot-category-copy">
+                  <h3>{category.title}</h3>
+                  <p>{category.description}</p>
+                  <ul role="list">
+                    {items.map(({ name }) => <li>{name}</li>)}
+                  </ul>
+                  <a class="iot-inline-link" href={`${hardwareCataloguePath}#${category.id}`}>
+                    {category.title} in the catalogue <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
-      <div class="iot-equipment-grid iot-gateway-grid">
-        {gateways.map((equipment) => <IoTEquipmentCard {...equipment} />)}
-      </div>
-      <div class="iot-interface-note">
-        <span>Built around industrial interfaces</span>
-        <p>Modbus and 4–20 mA integration, with compatible gateway I/O or interface modules selected for each installation.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="iot-sensors" class="iot-section" aria-labelledby="sensors-title">
-    <div class="container">
-      <div class="iot-section-heading">
-        <p class="iot-eyebrow">02 / Measure what matters</p>
-        <h2 id="sensors-title">Sensors & water meters.</h2>
-        <p>See how much water you have, where it is moving and how it is being used. Choose instruments that fit the job.</p>
-      </div>
-      <div class="iot-equipment-grid">
-        {sensors.map((equipment) => <IoTEquipmentCard {...equipment} />)}
-      </div>
-      <p class="iot-additional-note">Need flow measurements? Ultrasonic flow sensors can also form part of your installation, selected to suit the pipework and measurement requirements.</p>
-    </div>
-  </section>
-
-  <section id="iot-control" class="iot-section iot-section-divider" aria-labelledby="control-title">
-    <div class="container">
-      <div class="iot-section-heading">
-        <p class="iot-eyebrow">03 / Put insight into action</p>
-        <h2 id="control-title">Controllers & actuators.</h2>
-        <p>Bring local control and remote operation together. Controllers and valves are integrated with the equipment and operating logic at your site.</p>
-      </div>
-      <div class="iot-equipment-grid">
-        {controls.map((equipment) => <IoTEquipmentCard {...equipment} />)}
-      </div>
-    </div>
-  </section>
+    </section>
+  ))}
 
   <section id="iot-platform" class="iot-section iot-platform" aria-labelledby="platform-title">
     <div class="container iot-platform-grid">
@@ -219,12 +177,32 @@ const applications = [
   .step-number { display: block; color: var(--bs-primary); font-size: .78rem; margin-bottom: 22px; }
   .iot-steps p { font-size: .94rem; margin: 0; }
   .iot-tinted { background: var(--bs-light); }
-  .iot-equipment-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 36px; }
-  .iot-gateway-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
-  .iot-interface-note { margin-top: 56px; padding-top: 28px; border-top: 1px solid #dbe4e8; display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px; }
-  .iot-interface-note span { color: var(--bs-dark); font-weight: 600; font-size: .9rem; }
-  .iot-interface-note p { font-size: .88rem; margin: 0; }
-  .iot-additional-note { border-left: 2px solid var(--bs-primary); padding-left: 24px; margin: 56px 0 0; max-width: 850px; font-size: .9rem; }
+  .iot-equipment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 56px 36px; }
+  .iot-hardware-category {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #e4e9ed;
+    border-radius: 8px;
+  }
+  .iot-category-photo :global(img) { height: 168px; }
+  .iot-category-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .iot-category-copy > p { font-size: .94rem; }
+  .iot-hardware-category ul { list-style: none; padding: 0; margin: 0 0 20px; }
+  .iot-hardware-category li { padding: 10px 0; border-top: 1px solid #e4e9ed; color: var(--bs-dark); font-size: .9rem; }
+  .iot-hardware-category .iot-inline-link { margin-top: auto; align-self: flex-start; }
+  #iot-gateways .iot-hardware-category ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 0 24px;
+  }
+  @media (min-width: 768px) {
+    #iot-gateways .iot-hardware-category { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 28px; }
+    #iot-gateways .iot-category-photo :global(img) { height: 210px; }
+  }
   .iot-section-divider { border-top: 1px solid #e4e9ed; }
   .iot-platform { background: var(--bs-light); }
   .iot-platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; }
@@ -258,7 +236,7 @@ const applications = [
     .iot-section { padding: 88px 0; }
     .iot-introduction, .iot-platform-grid { grid-template-columns: 1fr; gap: 36px; }
     .iot-introduction { max-width: 680px; }
-    .iot-equipment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 28px; }
+    .iot-equipment-grid { gap: 48px 28px; }
     .iot-steps { gap: 28px; margin-top: 56px; }
     .iot-applications { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
     .iot-platform-intro > p:not(.iot-eyebrow) { max-width: 650px; }
@@ -269,10 +247,9 @@ const applications = [
     .iot-section { padding: 72px 0; }
     .iot-section-nav .container { gap: 8px 24px; padding-top: 16px; padding-bottom: 16px; }
     .iot-section-nav a { font-size: .78rem; }
-    .iot-steps, .iot-equipment-grid, .iot-applications, .iot-interface-note { grid-template-columns: 1fr; }
+    .iot-steps, .iot-equipment-grid, .iot-applications { grid-template-columns: 1fr; }
     .iot-steps { gap: 36px; }
-    .iot-equipment-grid { gap: 56px; }
-    .iot-interface-note { gap: 16px; margin-top: 40px; }
+    .iot-equipment-grid { gap: 24px; }
     .iot-lead { font-size: 1rem; }
     .iot-contact-panel { padding: 56px 24px; }
     .iot-contact-section { padding-bottom: 72px; }
