@@ -1,9 +1,10 @@
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../config';
+import { hardwareCataloguePath } from '../data/iot-hardware';
 
 export async function GET() {
   const [blogs, services] = await Promise.all([getCollection('blogs'), getCollection('services')]);
-  const paths = ['/', '/about/', '/services/', '/blog/', '/projects/', '/projects/iot-hub/', '/projects/home-automation/', '/features/', '/team/', '/testimonials/', '/contact/', '/privacy/', '/faqs/',
+  const paths = ['/', '/about/', '/services/', '/blog/', '/projects/', '/projects/iot-hub/', hardwareCataloguePath, '/projects/home-automation/', '/features/', '/team/', '/testimonials/', '/contact/', '/privacy/', '/faqs/',
     ...blogs.map(({ id }) => `/blog/${id}/`),
     ...services.map(({ id }) => `/services/${id}/`),
   ];

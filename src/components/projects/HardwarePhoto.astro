@@ -1,0 +1,41 @@
+---
+import type { HardwarePhoto } from '../../data/iot-hardware';
+
+interface Props {
+  photo: HardwarePhoto;
+}
+
+const { photo } = Astro.props;
+---
+
+<figure class="hardware-photo">
+  <img
+    src={`/img/projects/iot-hub/hardware/${photo.file}.webp`}
+    alt={photo.alt}
+    width="640"
+    height="480"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    {photo.caption && <span>{photo.caption}</span>}
+    <a href={photo.source} aria-label={`Photo source for ${photo.alt}`}>Photo source</a>
+  </figcaption>
+</figure>
+
+<style>
+  .hardware-photo { margin: 0; min-width: 0; }
+  .hardware-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 270px;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border: 1px solid #e4e9ed;
+    border-radius: 6px;
+  }
+  .hardware-photo figcaption { min-height: 1.25rem; margin-top: 6px; font-size: .78rem; line-height: 1.45; }
+  .hardware-photo span { margin-right: .45rem; }
+  .hardware-photo a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+</style>

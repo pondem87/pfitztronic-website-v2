@@ -167,9 +167,9 @@ These components are extracted building blocks; existing pages do not add sample
 
 ## Editing projects
 
-`src/pages/projects/index.astro` lists projects and links to their detail pages. IoT Hub lives at `/projects/iot-hub/`, composed from `IoTHub` and `IoTHero` in `src/components/projects/`. Both projects reuse `EquipmentCard` and `ProjectHero`, which retains the Boxup Minimal carousel markup and script.
+`src/pages/projects/index.astro` lists projects and links to their detail pages. IoT Hub lives at `/projects/iot-hub/`, composed from `IoTHub` and `IoTHero` in `src/components/projects/`. Both projects reuse `ProjectHero`, which retains the Boxup Minimal carousel markup and script.
 
-IoT Hub's content and eleven images were copied from `~/vscode_projects/pfitztronic-website`. Edit the equipment, applications, and solution copy in `IoTHub.astro`; its contact email follows the country configuration. Images live in `public/img/projects/iot-hub/` and Astro generates optimized WebP versions. The hero uses the existing Boxup Minimal carousel markup and script with the three source hero images.
+The IoT Hub overview and the public model list at `/projects/iot-hub/hardware/` share `src/data/iot-hardware.ts`. For a requested refresh, review the architecture repository's `catalogue/hardware` records, update the public copy, and record the source commit in the dataset. The overview's contact email follows the country configuration.
 
 Home Automation lives at `/projects/home-automation/`. Edit its accessory descriptions, coordinated-system examples and installation steps in `src/components/projects/HomeAutomation.astro`. Its two hero images and seven accessory images were copied from `~/Downloads/home_automation/` to `public/img/projects/home-automation/` and are optimized by Astro. The enquiry email follows the selected country configuration.
 
