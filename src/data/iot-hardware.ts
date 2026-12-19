@@ -116,9 +116,9 @@ export const hardwareCategories: HardwareCategory[] = [
     ],
   },
   {
-    id: 'water-meters',
-    title: 'Water meters',
-    description: 'Track consumption with pulse-output meters for household and bulk water lines.',
+    id: 'household-water-meters',
+    title: 'Household water meters',
+    description: 'Track consumption on individual buildings, residential connections and small service lines.',
     products: [
       {
         name: 'Kaifeng Xintai Kent-type water meter',
@@ -150,6 +150,13 @@ export const hardwareCategories: HardwareCategory[] = [
           caption: 'Shengda volumetric meter shown.',
         },
       },
+    ],
+  },
+  {
+    id: 'bulk-water-meters',
+    title: 'Bulk water meters',
+    description: 'Track consumption on main supply lines, irrigation feeds and facility inlets with sustained flow.',
+    products: [
       {
         name: 'Shengda Woltmann bulk water meter',
         description: 'A bulk turbine meter for main supply lines, irrigation feeds and facility inlets with sustained flow. A compatible pickup can add remote consumption totals.',
