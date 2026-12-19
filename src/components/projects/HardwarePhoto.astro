@@ -1,25 +1,26 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import type { HardwarePhoto } from '../../data/iot-hardware';
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../../assets/iot-hub/hardware/*.webp', { eager: true });
 
 interface Props {
   photo: HardwarePhoto;
 }
 
 const { photo } = Astro.props;
+const image = images[`../../assets/iot-hub/hardware/${photo.file}.webp`]?.default;
+if (!image) throw new Error(`Missing hardware photo: ${photo.file}`);
+let sourceHost = photo.source;
+try { sourceHost = new URL(photo.source).hostname.replace(/^www\./, ''); } catch {}
 ---
 
 <figure class="hardware-photo">
-  <img
-    src={`/img/projects/iot-hub/hardware/${photo.file}.webp`}
-    alt={photo.alt}
-    width="640"
-    height="480"
-    loading="lazy"
-    decoding="async"
-  />
+  <Image src={image} alt={photo.alt} width={640} height={480} widths={[320, 640]} sizes="(min-width: 900px) 320px, 100vw" loading="lazy" decoding="async" />
   <figcaption>
     {photo.caption && <span>{photo.caption}</span>}
-    <a href={photo.source} aria-label={`Photo source for ${photo.alt}`}>Photo source</a>
+    <a href={photo.source} target="_blank" rel="noopener noreferrer" aria-label={`Photo source for ${photo.alt} (${sourceHost}, opens in a new tab)`}>Photo source: {sourceHost}</a>
   </figcaption>
 </figure>
 
