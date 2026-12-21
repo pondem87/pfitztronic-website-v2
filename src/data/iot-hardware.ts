@@ -33,7 +33,7 @@ export const hardwareCategories: HardwareCategory[] = [
   {
     id: 'gateways',
     title: 'Gateways',
-    description: 'Connect field instruments and controllers to IoT Hub.',
+    description: 'Connect field instruments and controllers to IoT Hub. Compact 4G gateways are candidates for monitoring remote Modbus instruments.',
     products: [
       {
         name: 'PUSR USR-M100',
@@ -76,6 +76,36 @@ export const hardwareCategories: HardwareCategory[] = [
           alt: 'IOTRouter EM300 chassis with network ports and antenna connectors',
           source: 'https://en.iotrouter.com/wp-content/uploads/pdf-down/EM300_Product_Specification.pdf#page=3',
           caption: 'EM300 chassis shown.',
+        },
+      },
+      // Compact 4G gateway candidates from architecture commit 97816fec9177ba5e1fcd50859b7ecf223e825b22.
+      {
+        name: 'Acrel AWT100-4G',
+        description: 'A compact data transfer unit (DTU) for reading Modbus instruments over RS-485 and reporting readings at set intervals over 4G. A candidate for remote metering sites with DIN-rail cabinets.',
+        specs: [
+          ['Field connection', 'Modbus RTU over RS-485, up to 30 devices'],
+          ['Installation', 'DIN rail, 24 V DC'],
+          ['Site fit', 'Confirm local carrier coverage and compatibility with the telemetry receiver'],
+        ],
+        photo: {
+          file: 'acrel-awt100-4g',
+          alt: 'Acrel AWT100 wireless terminal with an external antenna',
+          source: 'https://www.acrel-global.com/Content/upload/PDF/2021805736/329-AWT100-Manual.pdf#page=4',
+          caption: 'AWT100 series shown.',
+        },
+      },
+      {
+        name: 'ZLAN ZLAN8308',
+        description: 'A compact data transfer unit (DTU) that reads Modbus registers and formats readings as JSON for MQTT reporting over 4G. A candidate for remote sites with serial meters or sensors.',
+        specs: [
+          ['Field connection', 'Modbus RTU over RS-232 or RS-485'],
+          ['Connectivity and power', '4G LTE Cat 1, 9–24 V DC'],
+          ['Site fit', 'Confirm local carrier coverage and secure MQTT compatibility with the telemetry receiver'],
+        ],
+        photo: {
+          file: 'zlan-zlan8308',
+          alt: 'ZLAN8308 data transfer unit showing its labelled serial connections and 4G indicators',
+          source: 'https://www.zlan-iot.com/products_ZLAN8308.htm',
         },
       },
     ],
