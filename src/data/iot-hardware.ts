@@ -4,7 +4,7 @@ export const hardwareCataloguePath = '/projects/iot-hub/hardware/';
 export interface HardwarePhoto {
   file: string;
   alt: string;
-  source: string;
+  source?: string;
   caption?: string;
 }
 
@@ -146,6 +146,59 @@ export const hardwareCategories: HardwareCategory[] = [
     ],
   },
   {
+    id: 'electrical-acquisition-modules',
+    title: 'Electrical acquisition modules',
+    description: 'Track current draw from pumps, motors and other equipment using multi-channel AC modules, split-core AC sensors and Hall-effect transducers.',
+    // Electrical acquisition records reviewed at architecture commit 38b79ca81628826b693654c0991db8770ecd5806.
+    products: [
+      {
+        name: 'Taihua TD-34XXC AC current acquisition module',
+        description: 'Measures true RMS AC current on several circuits from one module. The 3404C reads four channels and the 3408C reads eight.',
+        specs: [
+          ['Current ranges', '0–5 A, 0–10 A, 0–20 A or 0–50 A, depending on the ordered configuration'],
+          ['Sensing', 'Integrated transformers with 9.5 mm apertures, 45–65 Hz'],
+          ['Readout', 'Modbus RTU over RS-485'],
+          ['Power supply', '9–30 V DC, nominal 24 V DC'],
+        ],
+        photo: {
+          file: 'taihua-td-34xxc',
+          alt: 'Taihua TD-34XXC current acquisition module with four sensor apertures',
+          caption: 'Four-channel model shown.',
+        },
+      },
+      {
+        name: 'Qineng QNDBK3 split-core AC current transducer',
+        description: 'Measures single-phase AC current on an individual conductor. The split-core design suits retrofits on existing motors and circuits.',
+        specs: [
+          ['Measurement', 'Single-phase AC current at 50 Hz'],
+          ['Model options', '10–50 mm apertures, with rated inputs from 5 A to 2,000 A across the series'],
+          ['Readout', 'Modbus over RS-485'],
+          ['Power supply', '12 V DC'],
+        ],
+        photo: {
+          file: 'qineng-qndbk3',
+          alt: 'Qineng QNDBK3 split-core current transducers in several aperture sizes',
+          source: 'https://njqineng.en.made-in-china.com/product/WrbUqNyArVhe/China-Qndbk3-10-AC-5A-10A-20A-50A-100A-200A-300A-Output-RS485-Modbus-Open-Type-Transformer-CT-Clamp-Transducer-Transmitter-Split-Core-Current-Sensor.html',
+          caption: 'QNDBK3 series shown.',
+        },
+      },
+      {
+        name: 'KEHAO KTC8 Hall-effect current transducer',
+        description: 'Hall-effect current sensing for AC motors and DC equipment such as solar-powered pumps and battery systems.',
+        specs: [
+          ['Measurement', 'AC or DC current, depending on the variant'],
+          ['Output options', '4–20 mA, 0–10 V or RS-485, depending on the variant'],
+        ],
+        photo: {
+          file: 'kehao-ktc8',
+          alt: 'Three KEHAO current transducers in different enclosure styles',
+          source: 'https://www.machineryoffers.com/offer/49764-Hall-Sensor-Current-Sensor-AC-DC-Current-Sensor-0-1000A-AC-Current-Transformer-Hall-Effect-Current-Transmitter.html',
+          caption: 'Representative KEHAO transducers shown.',
+        },
+      },
+    ],
+  },
+  {
     id: 'household-water-meters',
     title: 'Household water meters',
     description: 'Track consumption on individual buildings, residential connections and small service lines.',
@@ -178,6 +231,22 @@ export const hardwareCategories: HardwareCategory[] = [
           alt: 'Shengda brass volumetric water meter',
           source: 'https://www.shengdawatermeter.com/volumetric-water-meter.html',
           caption: 'Shengda volumetric meter shown.',
+        },
+      },
+      {
+        name: 'BMAG brass multi-jet water meter',
+        description: 'A dry-dial meter for homes and small commercial service connections. Pair its pulse output with a compatible counter to track cumulative water use remotely.',
+        specs: [
+          ['Measuring principle', 'Multi-jet impeller with a dry dial'],
+          ['Nominal sizes', 'DN15 and DN20 household options'],
+          ['Connection', 'BSP or NPT threads, depending on the model'],
+          ['Readout', 'Mechanical register and pulse output'],
+        ],
+        photo: {
+          file: 'bmag-mtw-multijet',
+          alt: 'BMAG brass multi-jet water meter with an open dial cover and pulse cable',
+          source: 'https://www.bmagmeter.com/product/mtw-brass-multi-jet-water-meter-with-pulse-output/',
+          caption: 'BMAG MTW series shown.',
         },
       },
     ],
