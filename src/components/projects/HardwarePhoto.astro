@@ -12,16 +12,21 @@ interface Props {
 const { photo } = Astro.props;
 const image = images[`../../assets/iot-hub/hardware/${photo.file}.webp`]?.default;
 if (!image) throw new Error(`Missing hardware photo: ${photo.file}`);
-let sourceHost = photo.source;
-try { sourceHost = new URL(photo.source).hostname.replace(/^www\./, ''); } catch {}
+const { source, caption } = photo;
+let sourceHost = source;
+if (source) {
+  try { sourceHost = new URL(source).hostname.replace(/^www\./, ''); } catch {}
+}
 ---
 
 <figure class="hardware-photo">
   <Image src={image} alt={photo.alt} width={640} height={480} widths={[320, 640]} sizes="(min-width: 900px) 320px, 100vw" loading="lazy" decoding="async" />
-  <figcaption>
-    {photo.caption && <span>{photo.caption}</span>}
-    <a href={photo.source} target="_blank" rel="noopener noreferrer" aria-label={`Photo source for ${photo.alt} (${sourceHost}, opens in a new tab)`}>Photo source: {sourceHost}</a>
-  </figcaption>
+  {(caption || source) && (
+    <figcaption>
+      {caption && <span>{caption}</span>}
+      {source && <a href={source} target="_blank" rel="noopener noreferrer" aria-label={`Photo source for ${photo.alt} (${sourceHost}, opens in a new tab)`}>Photo source: {sourceHost}</a>}
+    </figcaption>
+  )}
 </figure>
 
 <style>
