@@ -3,6 +3,7 @@ import { siteConfig } from "../../config";
 import IoTHero from "./IoTHero.astro";
 import HardwarePhoto from "./HardwarePhoto.astro";
 import { hardwareCataloguePath, hardwareCategories } from "../../data/iot-hardware";
+import { referenceArchitecturesPath } from "../../data/iot-reference-architectures";
 
 const hardwareSections = [
   {
@@ -48,6 +49,7 @@ const applications = [
   <nav class="iot-section-nav" aria-label="On this page">
     <div class="container">
       <a href="#iot-solution">The solution</a>
+      <a href={referenceArchitecturesPath}>Reference architectures <span aria-hidden="true">→</span></a>
       {hardwareSections.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
       <a href="#iot-platform">Cloud & mobile</a>
       <a href={hardwareCataloguePath}>Full hardware catalogue <span aria-hidden="true">→</span></a>

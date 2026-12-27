@@ -171,6 +171,8 @@ These components are extracted building blocks; existing pages do not add sample
 
 The IoT Hub overview and the public model list at `/projects/iot-hub/hardware/` share `src/data/iot-hardware.ts`. For a requested refresh, review the architecture repository's `catalogue/hardware` records, update the public copy, and record the source commit in the dataset. The overview's contact email follows the country configuration.
 
+The water management reference architectures page at `/projects/iot-hub/reference-architectures/` presents RA-001 through RA-003 (revision 1, proposed) from the architecture repository. Keep the definitions and comparison data in `src/data/iot-reference-architectures.ts` aligned with the architecture repository; `WaterArchitectureDiagram.astro` renders the progressive field-to-cloud and control diagrams. The IoT Hub hero and section navigation link to this page. The Home Automation hero retains its original contact button.
+
 Home Automation lives at `/projects/home-automation/`. Edit its accessory descriptions, coordinated-system examples and installation steps in `src/components/projects/HomeAutomation.astro`. Its two hero images and seven accessory images were copied from `~/Downloads/home_automation/` to `public/img/projects/home-automation/` and are optimized by Astro. The enquiry email follows the selected country configuration.
 
 ## Writing blog posts

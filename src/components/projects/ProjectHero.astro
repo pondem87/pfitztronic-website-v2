@@ -8,9 +8,10 @@ interface Props {
   title: string[];
   description: string;
   contactHref: string;
+  contactLabel?: string;
   exploreHref: string;
 }
-const { slides, label, eyebrow, title, description, contactHref, exploreHref } = Astro.props;
+const { slides, label, eyebrow, title, description, contactHref, contactLabel = 'Discuss your project', exploreHref } = Astro.props;
 ---
 <!-- Boxup Minimal's carousel markup; initialized by the existing template script. -->
 <div class="owl-carousel full-header-carousel position-relative rounded overflow-hidden" aria-label={label}>
@@ -26,7 +27,7 @@ const { slides, label, eyebrow, title, description, contactHref, exploreHref } =
                 ? <h1 class="display-1 text-white mb-4">{title.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h1>
                 : <h2 class="display-1 text-white mb-4">{title.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h2>}
               <p class="fs-5 text-white mb-4 pb-2">{description}</p>
-              <a class="btn btn-primary rounded-pill px-4 py-2 me-3" href={contactHref}>Discuss your project</a>
+              <a class="btn btn-primary rounded-pill px-4 py-2 me-3" href={contactHref}>{contactLabel}</a>
               <a class="btn btn-light rounded-pill px-4 py-2" href={exploreHref}>Explore the solution</a>
             </div>
           </div>

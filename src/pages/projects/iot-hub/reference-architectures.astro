@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WaterArchitectureDiagram from '../../../components/projects/WaterArchitectureDiagram.astro';
+import { waterArchitectures, comparisonGroups } from '../../../data/iot-reference-architectures';
+import { hardwareCataloguePath } from '../../../data/iot-hardware';
+import { siteConfig } from '../../../config';
+
+function valueClass(value: string) {
+  if (value === 'Included') return 'value-included';
+  if (value === 'Not included') return 'value-excluded';
+  return 'value-conditional';
+}
+---
+<BaseLayout
+  title="Water Management Reference Architectures | IoT Hub - Pfitztronic"
+  description="Compare three reusable IoT Hub architecture options for borehole yield, groundwater recovery, pump condition, tank reserves and authorized remote pump control."
+>
+  <div class="reference-page rounded mt-4">
+    <header class="reference-header">
+      <nav class="container reference-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/projects/">Projects</a><span aria-hidden="true">/</span>
+        <a href="/projects/iot-hub/">IoT Hub</a><span aria-hidden="true">/</span>
+        <span aria-current="page">Reference architectures</span>
+      </nav>
+      <div class="container reference-intro">
+        <div class="reference-intro-copy">
+          <h1>Water management reference architectures</h1>
+          <p>Choose the right level of instrumentation for your borehole. Start with source monitoring, extend to pump condition and water storage, or add remote pump control.</p>
+          <div class="reference-actions">
+            <a class="reference-button" href="#comparison">Compare the three options <span aria-hidden="true">↓</span></a>
+            <a class="reference-link" href={hardwareCataloguePath}>Explore hardware <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <p class="reference-context">These are proposed reusable designs. Each installation is tailored to the site's requirements, hardware compatibility and verification results.</p>
+      </div>
+    </header>
+
+    <nav class="reference-option-nav" aria-label="Architecture options">
+      <div class="container">
+        {waterArchitectures.map(({ id, code, shortName, tone }) => (
+          <a href={`#${id}`} class={`option-nav-link accent-${tone}`}>
+            <span class="option-nav-code">{code}</span><span>{shortName}</span>
+          </a>
+        ))}
+        <a class="compare-nav-link" href="#comparison">Full comparison <span aria-hidden="true">↓</span></a>
+      </div>
+    </nav>
+
+    <div class="container reference-content">
+      {waterArchitectures.map((architecture, index) => (
+        <section id={architecture.id} class={`reference-option accent-${architecture.tone}`} aria-labelledby={`${architecture.id}-title`}>
+          <div class="option-intro">
+            <div>
+              <p class="option-code">{architecture.code}{index > 0 && <span>Extends RA-00{index}</span>}</p>
+              <h2 id={`${architecture.id}-title`}>{architecture.title}</h2>
+              <p class="option-description">{architecture.description}</p>
+            </div>
+            <div class="option-outcomes">
+              <h3>{index === 0 ? 'What you gain' : 'What this adds'}</h3>
+              <ul>
+                {architecture.outcomes.map((outcome) => (
+                  <li><i class="fas fa-check-circle" aria-hidden="true"></i><span>{outcome}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <WaterArchitectureDiagram {architecture} />
+          <p class="option-scope"><strong>Scope:</strong> {architecture.scope}</p>
+        </section>
+      ))}
+
+      <section id="comparison" class="reference-comparison" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">Compare capabilities and functionality</h2>
+        <p>See which business capabilities each proposed design supports and which functions are added as you move from monitoring to control.</p>
+        <p class="table-scroll-hint">Scroll horizontally to compare all three options.</p>
+        <div class="comparison-table-wrap" tabindex="0" role="region" aria-label="Reference architecture comparison">
+          <table class="comparison-table">
+            <caption>Business capabilities and functional coverage by reference architecture</caption>
+            <thead>
+              <tr>
+                <th scope="col">Capability or function</th>
+                {waterArchitectures.map(({ code, shortName, tone, id }) => (
+                  <th scope="col" class={`accent-${tone}`}>
+                    <a href={`#${id}`}><strong>{code}</strong><span>{shortName}</span></a>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {comparisonGroups.map(({ title, rows }) => (
+              <tbody>
+                <tr class="comparison-group"><th scope="rowgroup" colspan="4">{title}</th></tr>
+                {rows.map(({ label, values }) => (
+                  <tr>
+                    <th scope="row">{label}</th>
+                    {values.map((value) => (
+                      <td>
+                        <span class={`comparison-value ${valueClass(value)}`}>
+                          {value === 'Included' && <i class="fas fa-check" aria-hidden="true"></i>}
+                          {value === 'Not included' && <span aria-hidden="true">—</span>}
+                          {value === 'Evidence dependent' && <i class="fas fa-clock" aria-hidden="true"></i>}
+                          {value}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+        <p class="comparison-note"><strong>Evidence dependent</strong> means the estimates or forecasts require sufficient representative measurements and validated operating constraints. <strong>Operator-directed refill</strong> means RA-003 can start or stop a pump feeding storage; it does not include automatic refill scheduling or tank outlet valve control. All options retain independent local protection. Advisory alerts are not protective trips.</p>
+      </section>
+
+      <section class="reference-contact" aria-labelledby="reference-contact-title">
+        <div>
+          <h2 id="reference-contact-title">Plan your installation</h2>
+          <p>Tell us about your borehole, pump, tank and what you need to monitor or control. We can help you select a suitable architecture and configure the equipment for your site.</p>
+        </div>
+        <div class="reference-contact-actions">
+          <a class="reference-button" href="/contact/">Discuss your project <span aria-hidden="true">→</span></a>
+          <a class="reference-light-link" href={`mailto:${siteConfig.email}?subject=${encodeURIComponent('Water management architecture enquiry')}`}>Email about water monitoring</a>
+          <a class="reference-light-link" href="/projects/iot-hub/">Back to IoT Hub</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .reference-page { background: #fff; color: #536575; }
+  .reference-page h1, .reference-page h2, .reference-page h3 { color: var(--bs-dark); }
+  .reference-page a:focus-visible, .comparison-table-wrap:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: 4px; }
+  .reference-page section[id] { scroll-margin-top: 120px; }
+  .reference-header { background: var(--bs-light); border-radius: 8px 8px 0 0; }
+  .reference-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 20px; font-size: .78rem; }
+  .reference-breadcrumb a { color: #455a68; text-decoration: underline; text-underline-offset: 3px; }
+  .reference-intro { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: end; gap: clamp(28px, 5vw, 80px); padding-block: clamp(48px, 7vw, 88px); }
+  .reference-intro h1 { font-size: clamp(2.2rem, 4.8vw, 3.75rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 22px; }
+  .reference-intro-copy > p { font-size: 1.08rem; line-height: 1.75; max-width: 66ch; margin: 0; }
+  .reference-context { border-left: 3px solid var(--bs-primary); padding: 4px 0 4px 20px; margin: 0; font-size: .97rem; line-height: 1.75; }
+  .reference-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 17px 24px; margin-top: 28px; }
+  .reference-button { display: inline-flex; align-items: center; gap: 12px; background: var(--bs-primary); color: #fff; padding: 13px 23px; border-radius: 5px; font-size: .9rem; line-height: 1.45; font-weight: 600; text-decoration: none; }
+  .reference-button:hover { color: #fff; background: #245a4f; }
+  .reference-link, .compare-nav-link { color: #284c59; font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+  .reference-link:hover, .compare-nav-link:hover { color: var(--bs-primary); }
+  .reference-option-nav { border-bottom: 1px solid #e0e7eb; }
+  .reference-option-nav .container { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding-block: 20px; }
+  .accent-source { --option-ink: #19548f; --option-fill: #e8f2fe; --option-border: #b5d1ed; }
+  .accent-enhanced { --option-ink: #16644a; --option-fill: #e5f6ed; --option-border: #b4dcca; }
+  .accent-control { --option-ink: #923d22; --option-fill: #fff0ea; --option-border: #edbca9; }
+  .option-nav-link { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; background: var(--option-fill); border: 1px solid var(--option-border); color: var(--option-ink); padding: 9px 13px; border-radius: 6px; font-size: .86rem; line-height: 1.4; }
+  .option-nav-link:hover { color: var(--option-ink); text-decoration: underline; }
+  .option-nav-code { font-weight: 700; }
+  .compare-nav-link { margin-left: auto; padding: 9px 0; }
+  .reference-content { padding-bottom: 80px; }
+  .reference-option { padding: clamp(38px, 5.7vw, 78px) 0; border-bottom: 1px solid #dbe4e8; }
+  .option-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 24px clamp(24px, 4vw, 56px); margin-bottom: 28px; }
+  .option-code { color: var(--option-ink); font-size: .82rem; font-weight: 700; line-height: 1.4; margin: 0 0 10px; }
+  .option-code > span { font-weight: 400; margin-left: 10px; border-left: 1px solid var(--option-border); padding-left: 10px; }
+  .reference-option h2, .reference-comparison h2 { font-size: clamp(1.75rem, 3.1vw, 2.6rem); letter-spacing: -.025em; line-height: 1.2; margin: 0 0 12px; }
+  .option-description { margin: 0; line-height: 1.75; }
+  .option-outcomes { background: var(--option-fill); border-left: 3px solid var(--option-ink); border-radius: 0 8px 8px 0; padding: 20px; color: var(--option-ink); }
+  .option-outcomes h3 { margin: 0 0 12px; font-size: 1.15rem; color: var(--option-ink); }
+  .option-outcomes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .option-outcomes li { display: flex; align-items: flex-start; gap: 8px; font-size: .9rem; line-height: 1.6; }
+  .option-outcomes li i { margin-top: 5px; flex: 0 0 16px; }
+  .option-scope { font-size: .9rem; line-height: 1.7; margin: 18px 0 0; max-width: 110ch; }
+  .option-scope strong { color: #284c59; }
+  .reference-comparison { padding: clamp(40px, 6vw, 80px) 0; }
+  .reference-comparison > p { line-height: 1.7; }
+  .comparison-table-wrap { overflow-x: auto; border: 1px solid #dbe4e8; border-radius: 9px; }
+  .table-scroll-hint { display: none; font-size: .81rem; margin-bottom: 6px; color: #536575; }
+  .comparison-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: .88rem; color: #324d5d; margin: 0; }
+  .comparison-table caption { caption-side: top; text-align: left; font-size: .78rem; padding: 12px 15px; background: #f8fafb; color: #405665; }
+  .comparison-table thead th { background: #eff4f6; font-weight: 700; padding: 16px 14px; text-align: left; vertical-align: middle; }
+  .comparison-table thead th.accent-source, .comparison-table thead th.accent-enhanced, .comparison-table thead th.accent-control { color: var(--option-ink); background: var(--option-fill); }
+  .comparison-table thead th:first-child { width: 40%; }
+  .comparison-table thead th:not(:first-child) { width: 20%; }
+  .comparison-table thead a { color: inherit; display: grid; gap: 4px; }
+  .comparison-table thead a:hover { text-decoration: underline; }
+  .comparison-table thead a span { font-size: .79rem; font-weight: 400; line-height: 1.35; }
+  .comparison-table th, .comparison-table td { text-align: left; vertical-align: middle; border-bottom: 1px solid #e0e8ec; padding: 12px 14px; line-height: 1.5; }
+  .comparison-table th { font-weight: 600; }
+  .comparison-table .comparison-group th { background: #e7eef1; color: #234657; padding: 10px 14px; font-weight: 700; }
+  .comparison-table tbody tr:not(.comparison-group):nth-of-type(odd) { background: #f8fafb; }
+  .comparison-table tbody:last-child tr:last-child > * { border-bottom: 0; }
+  .comparison-value { display: inline-flex; align-items: baseline; gap: 6px; line-height: 1.35; font-size: .82rem; overflow-wrap: anywhere; }
+  .value-included { color: #216342; font-weight: 600; }
+  .value-excluded { color: #5d6f7d; }
+  .value-conditional { color: #82501a; font-weight: 600; }
+  .comparison-note { margin: 16px 0 0; font-size: .88rem; color: #526674; max-width: 115ch; }
+  .comparison-note strong { color: #394f63; }
+  .reference-contact { display: grid; grid-template-columns: 1.55fr 1fr; align-items: center; gap: 28px 48px; padding: clamp(26px, 5vw, 54px); background: var(--bs-dark); border-radius: 9px; color: #e3edf0; }
+  .reference-contact h2 { color: #fff; font-size: clamp(1.65rem, 3vw, 2.25rem); line-height: 1.2; margin: 0 0 14px; }
+  .reference-contact p { margin: 0; line-height: 1.75; max-width: 67ch; }
+  .reference-contact-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .reference-light-link { color: #fff; font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+  .reference-light-link:hover { color: #e3edf0; }
+  .reference-contact a:focus-visible { outline-color: #fff; }
+  @media (max-width: 991px) {
+    .reference-intro, .option-intro { grid-template-columns: 1fr; }
+    .reference-context { max-width: 76ch; }
+    .compare-nav-link { margin-left: 0; }
+  }
+  @media (max-width: 767px) {
+    .reference-content { padding-bottom: 48px; }
+    .reference-contact { grid-template-columns: 1fr; }
+    .table-scroll-hint { display: block; }
+    .comparison-table th, .comparison-table td { padding: 10px; }
+    .comparison-table thead th:first-child { width: 37%; }
+  }
+</style>
