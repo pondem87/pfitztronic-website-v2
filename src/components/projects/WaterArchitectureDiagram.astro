@@ -1,0 +1,180 @@
+---
+import type { WaterArchitecture } from '../../data/iot-reference-architectures';
+
+interface Props {
+  architecture: WaterArchitecture;
+}
+const { architecture } = Astro.props;
+const { id, code, signals, control } = architecture;
+---
+<figure class="architecture-diagram" aria-labelledby={`${id}-diagram-title`}>
+  <figcaption id={`${id}-diagram-title`}>
+    <strong>{code} functional architecture</strong>
+    <span>Telemetry{control ? ' and control' : ''} flow</span>
+  </figcaption>
+
+  <div class="telemetry-flow">
+    <div class="field-stage">
+      <p class="stage-label">Field instruments</p>
+      <ul class="signal-list" role="list">
+        {signals.map(({ title, detail, icon, tone, acquisition }) => (
+          <li class={`signal-node tone-${tone}`}>
+            <span class="signal-icon"><i class={`fas fa-${icon}`} aria-hidden="true"></i></span>
+            <div class="signal-copy">
+              <strong>{title}</strong>
+              <span>{detail}</span>
+              {acquisition && <span class="acquisition">Pulse output <span aria-hidden="true">→</span> {acquisition}</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="flow-connector">
+      <span>RS485 <br />Modbus</span>
+      <span class="connector-line" aria-hidden="true"></span>
+    </div>
+
+    <div class="edge-stage">
+      <p class="stage-label">Edge acquisition</p>
+      <div class="edge-node">
+        <i class="fas fa-microchip" aria-hidden="true"></i>
+        <strong>{control ? 'Control-capable RTU' : 'Mini cellular RTU'}</strong>
+        <span>Polls field instruments</span>
+        {control && <span class="io-label">Digital output &amp; feedback inputs</span>}
+        <span class="power-label"><i class="fas fa-plug" aria-hidden="true"></i> Regulated DC power</span>
+      </div>
+    </div>
+
+    <div class="flow-connector cloud-connector">
+      <span>Secure <br />telemetry</span>
+      <span class="connector-line" aria-hidden="true"></span>
+    </div>
+
+    <div class="cloud-stage">
+      <p class="stage-label">Cloud &amp; operator</p>
+      <div class="cloud-node">
+        <i class="fas fa-cloud" aria-hidden="true"></i>
+        <strong>IoT Hub</strong>
+        <span>Connectivity, processing &amp; historical data</span>
+      </div>
+      <span class="vertical-connector" aria-hidden="true"></span>
+      <div class="dashboard-node">
+        <i class="fas fa-chart-line" aria-hidden="true"></i>
+        <strong>Operations dashboard</strong>
+        <span>Insights &amp; advisory alerts{control ? ' + authorized requests' : ''}</span>
+      </div>
+    </div>
+  </div>
+
+  {control && (
+    <div class="control-plane">
+      <p class="control-heading"><i class="fas fa-power-off" aria-hidden="true"></i> Remote pump start / stop</p>
+      <p class="command-route">Operator <span aria-hidden="true">→</span> IoT Hub <span aria-hidden="true">→</span> RTU</p>
+      <div class="control-grid">
+        <div class="control-node">
+          <i class="fas fa-microchip" aria-hidden="true"></i>
+          <strong>RTU digital output</strong>
+          <span>Permitted run request</span>
+        </div>
+        <div class="control-arrow"><span aria-hidden="true">→</span></div>
+        <div class="starter-group">
+          <div class="control-node starter-node">
+            <i class="fas fa-toggle-on" aria-hidden="true"></i>
+            <strong>Contactor-based starter</strong>
+            <span>Rated control interface where needed</span>
+          </div>
+          <div class="protection-node">
+            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+            <span>Independent local stop, permission &amp; protection <strong>inhibit or trip the starter</strong></span>
+          </div>
+        </div>
+        <div class="control-arrow"><span aria-hidden="true">→</span></div>
+        <div class="control-node pump-node">
+          <i class="fas fa-faucet-drip" aria-hidden="true"></i>
+          <strong>Borehole pump</strong>
+          <span>Switched motor power</span>
+        </div>
+      </div>
+      <p class="feedback-route">
+        <i class="fas fa-rotate-left" aria-hidden="true"></i>
+        <span><strong>Independent feedback to RTU and IoT Hub:</strong> contactor position, mode / trip indication, measured current and discharge.</span>
+      </p>
+    </div>
+  )}
+  <p class="diagram-note">Functional diagram, not electrical wiring. {control ? 'Local protection remains independent of remote control.' : 'Existing independent pump protection remains in place.'}</p>
+</figure>
+
+<style>
+  .architecture-diagram { margin: 0; padding: clamp(16px, 2.6vw, 32px); border: 1px solid #dce6eb; border-radius: 14px; background: #f4f8fb; color: #284658; }
+  figcaption { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: .91rem; padding-bottom: 18px; border-bottom: 1px solid #d7e4eb; margin-bottom: 24px; }
+  figcaption strong { color: #18394b; }
+  figcaption > span { color: #4c6473; font-size: .82rem; }
+  .telemetry-flow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(42px, .38fr) minmax(0, 1.12fr) minmax(42px, .38fr) minmax(0, 1.28fr); align-items: center; gap: 10px; }
+  .stage-label { font-size: .76rem; line-height: 1.4; font-weight: 700; color: #456072; margin: 0 0 12px; }
+  .field-stage, .edge-stage, .cloud-stage { min-width: 0; }
+  .signal-list { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .signal-node { display: flex; align-items: flex-start; gap: 12px; border-radius: 9px; border: 1px solid var(--node-line); background: var(--node-bg); padding: 12px; min-width: 0; }
+  .tone-water { --node-bg: #e6f2ff; --node-line: #b1d0f5; --node-ink: #15549a; --node-icon: #1d64ae; }
+  .tone-flow { --node-bg: #e7f9f7; --node-line: #acdcd6; --node-ink: #07564f; --node-icon: #0d746a; }
+  .tone-electrical { --node-bg: #fff3d8; --node-line: #edcf86; --node-ink: #744500; --node-icon: #996000; }
+  .tone-storage { --node-bg: #e9f6e3; --node-line: #b9dcb0; --node-ink: #245b2b; --node-icon: #37793a; }
+  .signal-icon { color: var(--node-icon); flex: 0 0 22px; text-align: center; font-size: 1.12rem; margin-top: 4px; }
+  .signal-copy { min-width: 0; display: grid; gap: 3px; color: var(--node-ink); }
+  .signal-copy strong, .control-node strong { font-size: .91rem; line-height: 1.3; }
+  .signal-copy > span { font-size: .77rem; line-height: 1.45; }
+  .signal-copy .acquisition { width: fit-content; background: #fff; border: 1px solid var(--node-line); padding: 3px 7px; border-radius: 4px; margin-top: 4px; }
+  .flow-connector { text-align: center; color: #405a6e; font-size: .7rem; font-weight: 700; line-height: 1.25; }
+  .connector-line { position: relative; display: block; width: 100%; height: 2px; background: #59788f; margin-top: 9px; }
+  .connector-line::after { content: ''; position: absolute; right: 0; top: 50%; width: 8px; height: 8px; border-top: 2px solid #59788f; border-right: 2px solid #59788f; transform: translateY(-50%) rotate(45deg); }
+  .edge-node, .cloud-node, .dashboard-node { display: grid; align-content: start; justify-items: start; gap: 8px; border-radius: 10px; padding: 16px; min-width: 0; }
+  .edge-node { background: #ece8fc; border: 1px solid #c5b7ee; color: #45317d; }
+  .cloud-node { background: #dff3fb; border: 1px solid #a9d9ed; color: #11566f; }
+  .dashboard-node { background: #e6f6ee; border: 1px solid #a9d9bf; color: #145d40; }
+  .edge-node > i, .cloud-node > i, .dashboard-node > i { font-size: 1.35rem; }
+  .edge-node strong, .cloud-node strong, .dashboard-node strong { line-height: 1.25; font-size: .98rem; }
+  .edge-node > span, .cloud-node > span, .dashboard-node > span { font-size: .77rem; line-height: 1.45; }
+  .edge-node .io-label { padding: 5px 7px; background: #fff; border-radius: 4px; border: 1px solid #c5b7ee; }
+  .edge-node .power-label { padding-top: 8px; border-top: 1px solid #c5b7ee; }
+  .vertical-connector { display: block; position: relative; width: 2px; height: 20px; margin: 0 auto; background: #318254; }
+  .vertical-connector::after { content: ''; position: absolute; bottom: 1px; left: 50%; width: 7px; height: 7px; border-right: 2px solid #318254; border-bottom: 2px solid #318254; transform: translateX(-50%) rotate(45deg); }
+  .diagram-note { margin: 18px 0 0; font-size: .77rem; line-height: 1.5; color: #4c6473; }
+  .control-plane { margin-top: 24px; border: 1px solid #ebc5bc; background: #fff7f3; padding: clamp(14px, 2.2vw, 24px); border-radius: 10px; }
+  .control-heading { margin: 0 0 7px; color: #813717; font-size: 1.02rem; font-weight: 700; }
+  .control-heading i { margin-right: 6px; }
+  .command-route { margin: 0 0 18px; font-size: .8rem; font-weight: 600; color: #813717; }
+  .command-route span { margin: 0 5px; }
+  .control-grid { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1.5fr) 24px minmax(0, 1fr); align-items: start; gap: 8px; }
+  .control-node { display: grid; gap: 6px; padding: 13px; border: 1px solid #e6a792; background: #ffe5db; color: #813717; border-radius: 8px; }
+  .control-node > i { font-size: 1.15rem; }
+  .control-node > span { font-size: .76rem; line-height: 1.45; }
+  .starter-node { background: #ffdacb; }
+  .pump-node { background: #e8f3fe; border-color: #b6d2ed; color: #15549a; }
+  .control-arrow { display: grid; place-items: center; height: 100px; color: #aa4a2b; font-size: 1.45rem; font-weight: 700; line-height: 1; }
+  .protection-node { margin-top: 10px; display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1px solid #acb7c2; border-radius: 7px; padding: 10px; font-size: .76rem; line-height: 1.4; color: #394f63; }
+  .protection-node i { margin-top: 2px; }
+  .protection-node strong { display: block; }
+  .feedback-route { margin: 18px 0 0; padding-top: 13px; border-top: 1px dashed #b98575; display: flex; align-items: flex-start; gap: 10px; color: #713d31; font-size: .8rem; line-height: 1.5; }
+  .feedback-route i { margin-top: 3px; }
+  @media (max-width: 991px) {
+    .telemetry-flow { grid-template-columns: minmax(0, 1.7fr) minmax(38px, .35fr) minmax(0, 1fr) minmax(38px, .35fr) minmax(0, 1.15fr); gap: 7px; }
+    .signal-node, .edge-node, .cloud-node, .dashboard-node { padding: 10px; }
+    .signal-node { gap: 6px; }
+  }
+  @media (max-width: 767px) {
+    .telemetry-flow { grid-template-columns: 1fr; gap: 10px; }
+    .signal-node, .edge-node, .cloud-node, .dashboard-node { padding: 14px; }
+    .signal-copy strong, .edge-node strong, .cloud-node strong, .dashboard-node strong, .control-node strong { font-size: 1rem; }
+    .signal-copy > span, .edge-node > span, .cloud-node > span, .dashboard-node > span, .control-node > span { font-size: .86rem; }
+    .stage-label { font-size: .82rem; }
+    .flow-connector { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 36px; }
+    .flow-connector > span:first-child br { display: none; }
+    .flow-connector > span:first-child { font-size: .75rem; word-spacing: 3px; }
+    .connector-line { height: 24px; width: 2px; margin-top: 0; }
+    .connector-line::after { bottom: 1px; top: auto; right: auto; left: 50%; transform: translateX(-50%) rotate(135deg); }
+    .control-grid { grid-template-columns: 1fr; gap: 8px; }
+    .control-arrow { height: 24px; }
+    .control-arrow span { transform: rotate(90deg); }
+    .protection-node { font-size: .85rem; }
+  }
+</style>

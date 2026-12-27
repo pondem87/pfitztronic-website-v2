@@ -7,7 +7,7 @@ assert.ok(['bw', 'zw'].includes(country), 'Run npm run verify:bw or npm run veri
 const output = resolve(`dist/${country}`);
 const origin = process.env.SITE_ORIGIN;
 const decodeHtml = (value) => value.replace(/&amp;/g, '&');
-const pages = ['index.html', 'about/index.html', 'services/index.html', 'blog/index.html', 'projects/index.html', 'projects/iot-hub/index.html', 'projects/iot-hub/hardware/index.html', 'projects/home-automation/index.html',
+const pages = ['index.html', 'about/index.html', 'services/index.html', 'blog/index.html', 'projects/index.html', 'projects/iot-hub/index.html', 'projects/iot-hub/hardware/index.html', 'projects/iot-hub/reference-architectures/index.html', 'projects/home-automation/index.html',
   'features/index.html', 'team/index.html', 'testimonials/index.html', 'contact/index.html', 'privacy/index.html', 'faqs/index.html', '404.html'];
 const blogIds = readdirSync('src/content/blogs', { recursive: true })
   .filter((file) => file.endsWith('.md'))
@@ -108,6 +108,24 @@ for (const id of serviceIds) {
   assert.ok(link.includes('aria-current="page"'), `${id}: current service is not marked in the dropdown`);
   assert.ok(detail.includes('href="/contact/"'), `${id}: missing contact link`);
 }
+
+const architectureRoute = '/projects/iot-hub/reference-architectures/';
+const iotHub = readFileSync(join(output, 'projects/iot-hub/index.html'), 'utf8');
+const architecturePage = readFileSync(join(output, 'projects/iot-hub/reference-architectures/index.html'), 'utf8');
+const iotHeroLinks = (iotHub.match(/<a\b[^>]*class="[^"]*btn-primary[^"]*"[^>]*href="\/projects\/iot-hub\/reference-architectures\/"[^>]*>/g) ?? []);
+assert.equal(iotHeroLinks.length, 3, 'Every IoT Hub hero slide should link to reference architectures');
+for (const id of ['ra-001', 'ra-002', 'ra-003']) {
+  assert.ok(architecturePage.includes(`id="${id}"`), `Reference architecture missing: ${id}`);
+  assert.ok(architecturePage.includes(`id="${id}-diagram-title"`), `Diagram missing: ${id}`);
+}
+assert.ok(architecturePage.includes('id="comparison"'), 'Reference architecture comparison missing');
+assert.ok(architecturePage.includes('Business capabilities'), 'Business capability comparison missing');
+assert.ok(architecturePage.includes('Authorized remote pump start / stop'), 'Remote control comparison missing');
+assert.ok(architecturePage.includes('href="/projects/iot-hub/hardware/"'), 'Reference architectures should link to the hardware catalogue');
+assert.ok(architecturePage.includes('href="/contact/"'), 'Reference architectures should offer project contact');
+assert.ok(iotHub.includes(`href="${architectureRoute}"`), 'IoT Hub must link to the reference architecture page');
+const homeAutomation = readFileSync(join(output, 'projects/home-automation/index.html'), 'utf8');
+assert.match(homeAutomation, /Discuss your project<\/a>/, 'Home Automation hero contact label should remain unchanged');
 
 const contact = readFileSync(join(output, 'contact/index.html'), 'utf8');
 assert.ok(decodeHtml(contact).includes(`src="${process.env.SITE_MAP_URL}"`), 'Contact map uses the wrong country');

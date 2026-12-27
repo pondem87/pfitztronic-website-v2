@@ -1,5 +1,6 @@
 ---
 import ProjectHero from './ProjectHero.astro';
+import { referenceArchitecturesPath } from '../../data/iot-reference-architectures';
 import heroOne from '../../../public/img/projects/iot-hub/iot-hub-hero-img-1.png';
 import heroTwo from '../../../public/img/projects/iot-hub/iot-hub-hero-img-2.png';
 import heroThree from '../../../public/img/projects/iot-hub/iot-hub-hero-img-3.png';
@@ -16,6 +17,7 @@ const slides = [
   eyebrow="IoT Hub by Pfitztronic"
   title={['Your equipment.', 'Connected.']}
   description="Live telemetry, analytics and control for water systems and industrial equipment. From the field to your phone."
-  contactHref="#iot-contact"
+  contactHref={referenceArchitecturesPath}
+  contactLabel="Reference architectures"
   exploreHref="#iot-solution"
 />
